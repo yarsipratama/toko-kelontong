@@ -1,0 +1,39 @@
+:root { --sidebar-width: 224px; }
+
+.card { border-radius: .5rem; }
+.card-header { font-weight: 700; font-size: .9rem; }
+
+.stat-card { color: #fff; border-radius: .5rem; padding: 1.25rem; transition: transform .2s; }
+.stat-card:hover { transform: translateY(-3px); }
+.stat-card .icon i { font-size: 2rem; opacity: .4; }
+.stat-card .number { font-size: 1.75rem; font-weight: 700; }
+.stat-card .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .05rem; }
+
+.bg-gradient-primary { background: linear-gradient(135deg,#4e73df,#224abe) !important; }
+.bg-gradient-success { background: linear-gradient(135deg,#1cc88a,#13855c) !important; }
+.bg-gradient-info { background: linear-gradient(135deg,#36b9cc,#258391) !important; }
+.bg-gradient-warning { background: linear-gradient(135deg,#f6c23e,#dda20a) !important; }
+.bg-gradient-danger { background: linear-gradient(135deg,#e74a3b,#be2617) !important; }
+
+.table th { font-size: .7rem; text-transform: uppercase; letter-spacing: .05rem; }
+.page-header h2 { color: #5a5c69; font-weight: 700; font-size: 1.5rem; }
+
+.keranjang-total { font-size: 1.75rem; font-weight: 800; color: #4e73df; }
+#daftar-produk tbody tr { cursor: pointer; }
+#daftar-produk tbody tr:hover { background: #f0f3ff; }
+
+@media print {
+    @page { size: 80mm auto; margin: 0; }
+    body { font-family: 'Courier New', monospace !important; font-size: 10px !important; background: #fff; }
+    .sidebar, .topbar, footer, .no-print, .scroll-to-top { display: none !important; }
+    #content-wrapper, .container-fluid { margin: 0 !important; padding: 5mm !important; max-width: 80mm; }
+    .card { box-shadow: none !important; border: none !important; margin: 0 !important; background: transparent !important; }
+    .card-body { padding: 0 !important; }
+    .print-only { display: block !important; }
+    .table, .table th, .table td { border: none !important; background: transparent !important; }
+    .table th { padding: 1px 3px; font-size: 9px; }
+    .table td { padding: 1px 3px; font-size: 9px; }
+    .text-right { text-align: right !important; }
+    .text-success { color: #000 !important; }
+    .font-weight-bold { font-weight: bold !important; }
+}
