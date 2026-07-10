@@ -23,6 +23,7 @@ erDiagram
     Products ||--o{ Transaction_Items : "terdapat dalam"
     Products ||--o{ Stock_Mutations : "dicatat"
     Transactions ||--o{ Transaction_Items : "terdiri dari"
+    Pelanggan ||--o{ Transactions : "bertransaksi"
     Users ||--o{ Transactions : "melakukan"
     Users ||--o{ Stock_Mutations : "mencatat"
 
@@ -64,10 +65,19 @@ erDiagram
         timestamp created_at
     }
 
+    Pelanggan {
+        int id_pelanggan PK
+        varchar nama
+        varchar no_telp
+        text alamat
+        timestamp created_at
+    }
+
     Transactions {
         int id PK
         varchar no_transaksi
         int user_id FK
+        int pelanggan_id FK
         decimal total
         decimal bayar
         decimal kembalian
@@ -165,9 +175,10 @@ Menghilangkan **ketergantungan transitif** (*transitive dependency*). Atribut `k
 |---|---|---|
 | **Users** | id | - |
 | **Categories** | id | - |
+| **Pelanggan** | id_pelanggan | - |
 | **Products** | id | kategori_id → Categories(id) |
 | **Stock_Mutations** | id | produk_id → Products(id), user_id → Users(id) |
-| **Transactions** | id | user_id → Users(id) |
+| **Transactions** | id | user_id → Users(id), pelanggan_id → Pelanggan(id_pelanggan) |
 | **Transaction_Items** | id | transaksi_id → Transactions(id), produk_id → Products(id) |
 
 ---
@@ -212,6 +223,15 @@ CREATE TABLE products (
     FOREIGN KEY (kategori_id) REFERENCES categories(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Tabel Pelanggan
+CREATE TABLE pelanggan (
+    id_pelanggan INT AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    no_telp VARCHAR(20),
+    alamat TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Tabel Stock Mutations
 CREATE TABLE stock_mutations (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -230,11 +250,13 @@ CREATE TABLE transactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     no_transaksi VARCHAR(50) NOT NULL UNIQUE,
     user_id INT NOT NULL,
+    pelanggan_id INT NOT NULL DEFAULT 1,
     total DECIMAL(12,2) NOT NULL DEFAULT 0,
     bayar DECIMAL(12,2) NOT NULL DEFAULT 0,
     kembalian DECIMAL(12,2) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (pelanggan_id) REFERENCES pelanggan(id_pelanggan) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Tabel Transaction Items
@@ -270,6 +292,12 @@ INSERT INTO categories (nama) VALUES
 ('Rokok'),
 ('Alat Tulis'),
 ('Perlengkapan Mandi');
+
+-- Data Pelanggan
+INSERT INTO pelanggan (nama, no_telp, alamat) VALUES
+('Pelanggan Umum', '-', '-'),
+('Budi Santoso', '081234567890', 'Jl. Merdeka No.1'),
+('Siti Aminah', '081234567891', 'Jl. Kenanga No.5');
 
 -- Data Products
 INSERT INTO products (kode, nama, kategori_id, harga_beli, harga_jual, stok, stok_minimum) VALUES
