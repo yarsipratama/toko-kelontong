@@ -11,17 +11,17 @@ $total_produk = fetch_assoc(query("SELECT COUNT(*) as total FROM products"))['to
 $total_kategori = fetch_assoc(query("SELECT COUNT(*) as total FROM categories"))['total'];
 $total_transaksi = fetch_assoc(query("SELECT COUNT(*) as total FROM transactions"))['total'];
 $total_pendapatan = fetch_assoc(query("SELECT SUM(total) as total FROM transactions"))['total'] ?? 0;
-$total_modal = fetch_assoc(query("SELECT COALESCE(SUM(p.harga_beli * ti.qty),0) as total FROM transaction_items ti JOIN products p ON ti.produk_id = p.id_products"))['total'];
+$total_modal = fetch_assoc(query("SELECT COALESCE(SUM(p.harga_beli * ti.qty),0) as total FROM transaction_items ti JOIN products p ON ti.produk_id = p.id"))['total'];
 $total_laba = $total_pendapatan - $total_modal;
 $total_user = fetch_assoc(query("SELECT COUNT(*) as total FROM users"))['total'];
 
-$chart_data = fetch_all(query("SELECT DATE(t.created_at) as tgl, SUM(t.total) as pendapatan, COALESCE(SUM(p.harga_beli * ti.qty),0) as modal FROM transactions t JOIN transaction_items ti ON ti.transaksi_id = t.id JOIN products p ON ti.produk_id = p.id_products WHERE t.created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) GROUP BY DATE(t.created_at) ORDER BY tgl ASC"));
+$chart_data = fetch_all(query("SELECT DATE(t.created_at) as tgl, SUM(t.total) as pendapatan, COALESCE(SUM(p.harga_beli * ti.qty),0) as modal FROM transactions t JOIN transaction_items ti ON ti.transaksi_id = t.id JOIN products p ON ti.produk_id = p.id WHERE t.created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) GROUP BY DATE(t.created_at) ORDER BY tgl ASC"));
 $stok_menipis = fetch_all(query("SELECT * FROM products WHERE stok <= stok_minimum ORDER BY stok ASC"));
 $produk_all = fetch_all(query("SELECT p.*, c.nama as kategori FROM products p JOIN categories c ON p.kategori_id = c.id ORDER BY p.kode ASC"));
 $kategori_all = fetch_all(query("SELECT * FROM categories ORDER BY nama ASC"));
-$users_all = fetch_all(query("SELECT user_id, username, nama_lengkap, role, created_at FROM users ORDER BY nama_lengkap ASC"));
-$transaksi_all = fetch_all(query("SELECT t.*, u.nama_lengkap FROM transactions t JOIN users u ON t.user_id = u.user_id ORDER BY t.created_at DESC LIMIT 50"));
-$produk_terlaris = fetch_all(query("SELECT p.nama,p.kode,SUM(ti.qty) as total_qty,SUM(ti.subtotal) as total_sub FROM transaction_items ti JOIN products p ON ti.produk_id=p.id_products JOIN transactions t ON ti.transaksi_id=t.id GROUP BY ti.produk_id ORDER BY total_qty DESC LIMIT 10"));
+$users_all = fetch_all(query("SELECT id, username, nama_lengkap, role, created_at FROM users ORDER BY nama_lengkap ASC"));
+$transaksi_all = fetch_all(query("SELECT t.*, u.nama_lengkap FROM transactions t JOIN users u ON t.user_id = u.id ORDER BY t.created_at DESC LIMIT 50"));
+$produk_terlaris = fetch_all(query("SELECT p.nama,p.kode,SUM(ti.qty) as total_qty,SUM(ti.subtotal) as total_sub FROM transaction_items ti JOIN products p ON ti.produk_id=p.id JOIN transactions t ON ti.transaksi_id=t.id GROUP BY ti.produk_id ORDER BY total_qty DESC LIMIT 10"));
 ?>
 <html>
 <head>

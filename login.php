@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $result = query("SELECT * FROM users WHERE username='$username' AND password='$password'");
     if ($result && $result->num_rows > 0) {
         $user = fetch_assoc($result);
-        $_SESSION['user_id'] = $user['user_id'];
+        $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
         $_SESSION['nama_lengkap'] = $user['nama_lengkap'];
         $_SESSION['role'] = $user['role'];

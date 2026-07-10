@@ -7,15 +7,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $produk_id = (int)$_POST['produk_id']; $tipe = escape($_POST['tipe']); $qty = (int)$_POST['qty'];
     $keterangan = escape($_POST['keterangan']); $user_id = $_SESSION['user_id'];
     if ($tipe === 'keluar') {
-        $cek = fetch_assoc(query("SELECT stok FROM products WHERE id_products=$produk_id"));
+        $cek = fetch_assoc(query("SELECT stok FROM products WHERE id=$produk_id"));
         if ($cek['stok'] < $qty) { header('Location: index.php?msg=stokless'); exit; }
-        query("UPDATE products SET stok = stok - $qty WHERE id_products=$produk_id");
-    } else { query("UPDATE products SET stok = stok + $qty WHERE id_products=$produk_id"); }
+        query("UPDATE products SET stok = stok - $qty WHERE id=$produk_id");
+    } else { query("UPDATE products SET stok = stok + $qty WHERE id=$produk_id"); }
     query("INSERT INTO stock_mutations (produk_id,tipe,qty,keterangan,user_id) VALUES ($produk_id,'$tipe',$qty,'$keterangan',$user_id)");
     header('Location: index.php?msg=success'); exit;
 }
-$mutations = fetch_all(query("SELECT sm.*, p.kode, p.nama as produk, u.nama_lengkap FROM stock_mutations sm JOIN products p ON sm.produk_id=p.id_products JOIN users u ON sm.user_id=u.user_id ORDER BY sm.created_at DESC LIMIT 50"));
-$products = fetch_all(query("SELECT id_products as id,kode,nama,stok FROM products ORDER BY nama ASC"));
+$mutations = fetch_all(query("SELECT sm.*, p.kode, p.nama as produk, u.nama_lengkap FROM stock_mutations sm JOIN products p ON sm.produk_id=p.id JOIN users u ON sm.user_id=u.id ORDER BY sm.created_at DESC LIMIT 50"));
+$products = fetch_all(query("SELECT id,kode,nama,stok FROM products ORDER BY nama ASC"));
 $msg = isset($_GET['msg']) ? $_GET['msg'] : '';
 include '../../layouts/header.php'; include '../../layouts/sidebar.php';
 ?>

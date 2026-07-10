@@ -4,10 +4,10 @@ require_once '../../config/session.php';
 require_admin();
 
 $id = (int)$_GET['id'];
-$transaksi = fetch_assoc(query("SELECT t.*, u.nama_lengkap FROM transactions t JOIN users u ON t.user_id=u.user_id WHERE t.id=$id"));
+$transaksi = fetch_assoc(query("SELECT t.*, u.nama_lengkap FROM transactions t JOIN users u ON t.user_id=u.id WHERE t.id=$id"));
 if (!$transaksi) { header('Location: history.php'); exit; }
 
-$items = fetch_all(query("SELECT ti.*, p.kode, p.nama FROM transaction_items ti JOIN products p ON ti.produk_id=p.id_products WHERE ti.transaksi_id=$id"));
+$items = fetch_all(query("SELECT ti.*, p.kode, p.nama FROM transaction_items ti JOIN products p ON ti.produk_id=p.id WHERE ti.transaksi_id=$id"));
 $pelanggan_list = fetch_all(query("SELECT * FROM pelanggan ORDER BY nama ASC"));
 $msg = isset($_GET['msg']) ? $_GET['msg'] : '';
 

@@ -15,9 +15,9 @@ switch ($filter) {
     default: $where="DATE(t.created_at)=CURDATE()"; $label='Hari Ini';
 }
 
-$transactions = fetch_all(query("SELECT t.*, u.nama_lengkap FROM transactions t JOIN users u ON t.user_id=u.user_id WHERE $where ORDER BY t.created_at DESC"));
+$transactions = fetch_all(query("SELECT t.*, u.nama_lengkap FROM transactions t JOIN users u ON t.user_id=u.id WHERE $where ORDER BY t.created_at DESC"));
 $total_penjualan = fetch_assoc(query("SELECT COUNT(*) as total_transaksi, COALESCE(SUM(total),0) as total_pendapatan FROM transactions t WHERE $where"));
-$produk_terlaris = fetch_all(query("SELECT p.nama,p.kode,SUM(ti.qty) as total_qty,SUM(ti.subtotal) as total_sub FROM transaction_items ti JOIN products p ON ti.produk_id=p.id_products JOIN transactions t ON ti.transaksi_id=t.id WHERE $where GROUP BY ti.produk_id ORDER BY total_qty DESC LIMIT 10"));
+$produk_terlaris = fetch_all(query("SELECT p.nama,p.kode,SUM(ti.qty) as total_qty,SUM(ti.subtotal) as total_sub FROM transaction_items ti JOIN products p ON ti.produk_id=p.id JOIN transactions t ON ti.transaksi_id=t.id WHERE $where GROUP BY ti.produk_id ORDER BY total_qty DESC LIMIT 10"));
 
 include '../../layouts/header.php'; include '../../layouts/sidebar.php';
 ?>

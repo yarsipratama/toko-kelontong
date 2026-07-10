@@ -8,7 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     if ($action === 'create') {
         $username = escape($_POST['username']); $password = md5($_POST['password']);
         $nama_lengkap = escape($_POST['nama_lengkap']); $role = escape($_POST['role']);
-        $check = query("SELECT user_id FROM users WHERE username='$username'");
+        $check = query("SELECT id FROM users WHERE username='$username'");
         if ($check && $check->num_rows > 0) { header('Location: index.php?msg=exist'); exit; }
         query("INSERT INTO users (username,password,nama_lengkap,role) VALUES ('$username','$password','$nama_lengkap','$role')");
         header('Location: index.php?msg=created'); exit;
@@ -17,16 +17,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $id = (int)$_POST['id']; $nama_lengkap = escape($_POST['nama_lengkap']); $role = escape($_POST['role']);
         $sql = "UPDATE users SET nama_lengkap='$nama_lengkap', role='$role'";
         if (!empty($_POST['password'])) { $password = md5($_POST['password']); $sql .= ", password='$password'"; }
-        $sql .= " WHERE user_id=$id"; query($sql);
+        $sql .= " WHERE id=$id"; query($sql);
         header('Location: index.php?msg=updated'); exit;
     }
 }
 if (isset($_GET['delete'])) {
     $id = (int)$_GET['delete'];
     if ($id == 1) { header('Location: index.php?msg=nodeladmin'); exit; }
-    query("DELETE FROM users WHERE user_id=$id"); header('Location: index.php?msg=deleted'); exit;
+    query("DELETE FROM users WHERE id=$id"); header('Location: index.php?msg=deleted'); exit;
 }
-$users = fetch_all(query("SELECT * FROM users ORDER BY user_id ASC"));
+$users = fetch_all(query("SELECT *, id AS user_id FROM users ORDER BY id ASC"));
 $msg = isset($_GET['msg']) ? $_GET['msg'] : '';
 include '../../layouts/header.php'; include '../../layouts/sidebar.php';
 ?>
@@ -50,8 +50,8 @@ include '../../layouts/header.php'; include '../../layouts/sidebar.php';
                 <tr><td><?= $no++ ?></td><td><?= $u['username'] ?></td><td><?= $u['nama_lengkap'] ?></td>
                 <td><span class="badge badge-<?= $u['role']=='admin'?'danger':'info' ?>"><?= ucfirst($u['role']) ?></span></td>
                 <td><?= date('d/m/Y',strtotime($u['created_at'])) ?></td>
-                <td><button class="btn btn-warning btn-sm" onclick="editUser(<?= $u['user_id'] ?>,'<?= addslashes($u['nama_lengkap']) ?>','<?= $u['role'] ?>')" data-toggle="modal" data-target="#modalEdit"><i class="fas fa-edit"></i></button>
-                <?php if ($u['user_id']!=1): ?><a href="?delete=<?= $u['user_id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin?')"><i class="fas fa-trash"></i></a><?php endif; ?></td></tr>
+                <td><button class="btn btn-warning btn-sm" onclick="editUser(<?= $u['id'] ?>,'<?= addslashes($u['nama_lengkap']) ?>','<?= $u['role'] ?>')" data-toggle="modal" data-target="#modalEdit"><i class="fas fa-edit"></i></button>
+                <?php if ($u['id']!=1): ?><a href="?delete=<?= $u['id'] ?>" class="btn btn-danger btn-sm" onclick="return confirm('Yakin?')"><i class="fas fa-trash"></i></a><?php endif; ?></td></tr>
             <?php endforeach; ?></tbody>
         </table>
     </div></div>

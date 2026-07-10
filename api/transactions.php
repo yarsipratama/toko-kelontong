@@ -30,7 +30,7 @@ if ($action === 'store') {
         $subtotal = (float)$item['subtotal'];
 
         query("INSERT INTO transaction_items (transaksi_id, produk_id, qty, harga, subtotal) VALUES ($transaksi_id, $produk_id, $qty, $harga, $subtotal)");
-        query("UPDATE products SET stok = stok - $qty WHERE id_products = $produk_id");
+        query("UPDATE products SET stok = stok - $qty WHERE id = $produk_id");
         query("INSERT INTO stock_mutations (produk_id, tipe, qty, keterangan, user_id) VALUES ($produk_id, 'keluar', $qty, 'Transaksi $no_transaksi', $user_id)");
     }
 
@@ -54,7 +54,7 @@ if ($action === 'update') {
 
     $old_items = fetch_all(query("SELECT * FROM transaction_items WHERE transaksi_id=$transaksi_id"));
     foreach ($old_items as $old) {
-        query("UPDATE products SET stok = stok + {$old['qty']} WHERE id_products = {$old['produk_id']}");
+        query("UPDATE products SET stok = stok + {$old['qty']} WHERE id = {$old['produk_id']}");
     }
 
     $no_transaksi = fetch_assoc(query("SELECT no_transaksi FROM transactions WHERE id=$transaksi_id"))['no_transaksi'];
@@ -68,7 +68,7 @@ if ($action === 'update') {
         $subtotal = (float)$item['subtotal'];
 
         query("INSERT INTO transaction_items (transaksi_id, produk_id, qty, harga, subtotal) VALUES ($transaksi_id, $produk_id, $qty, $harga, $subtotal)");
-        query("UPDATE products SET stok = stok - $qty WHERE id_products = $produk_id");
+        query("UPDATE products SET stok = stok - $qty WHERE id = $produk_id");
         query("INSERT INTO stock_mutations (produk_id, tipe, qty, keterangan, user_id) VALUES ($produk_id, 'keluar', $qty, 'Edit transaksi $no_transaksi', $user_id)");
     }
 

@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $kode = escape($_POST['kode']); $nama = escape($_POST['nama']); $kategori_id = (int)$_POST['kategori_id'];
         $harga_beli = str_replace(',','',$_POST['harga_beli']); $harga_jual = str_replace(',','',$_POST['harga_jual']);
         $stok = (int)$_POST['stok']; $stok_minimum = (int)$_POST['stok_minimum'];
-        $check = query("SELECT id_products FROM products WHERE kode='$kode'");
+        $check = query("SELECT id FROM products WHERE kode='$kode'");
         if ($check && $check->num_rows > 0) { header('Location: index.php?msg=exist'); exit; }
         query("INSERT INTO products (kode,nama,kategori_id,harga_beli,harga_jual,stok,stok_minimum) VALUES ('$kode','$nama',$kategori_id,$harga_beli,$harga_jual,$stok,$stok_minimum)");
         header('Location: index.php?msg=created'); exit;
@@ -18,13 +18,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         $id = (int)$_POST['id']; $kode = escape($_POST['kode']); $nama = escape($_POST['nama']); $kategori_id = (int)$_POST['kategori_id'];
         $harga_beli = str_replace(',','',$_POST['harga_beli']); $harga_jual = str_replace(',','',$_POST['harga_jual']);
         $stok_minimum = (int)$_POST['stok_minimum'];
-        query("UPDATE products SET kode='$kode', nama='$nama', kategori_id=$kategori_id, harga_beli=$harga_beli, harga_jual=$harga_jual, stok_minimum=$stok_minimum WHERE id_products=$id");
+        query("UPDATE products SET kode='$kode', nama='$nama', kategori_id=$kategori_id, harga_beli=$harga_beli, harga_jual=$harga_jual, stok_minimum=$stok_minimum WHERE id=$id");
         header('Location: index.php?msg=updated'); exit;
     }
 }
-if (isset($_GET['delete'])) { $id = (int)$_GET['delete']; query("DELETE FROM products WHERE id_products=$id"); header('Location: index.php?msg=deleted'); exit; }
+if (isset($_GET['delete'])) { $id = (int)$_GET['delete']; query("DELETE FROM products WHERE id=$id"); header('Location: index.php?msg=deleted'); exit; }
 
-$products = fetch_all(query("SELECT p.id_products as id, p.kode, p.nama, p.kategori_id, p.harga_beli, p.harga_jual, p.stok, p.stok_minimum, p.created_at, p.updated_at, c.nama as kategori FROM products p JOIN categories c ON p.kategori_id=c.id ORDER BY p.nama ASC"));
+$products = fetch_all(query("SELECT p.id, p.kode, p.nama, p.kategori_id, p.harga_beli, p.harga_jual, p.stok, p.stok_minimum, p.created_at, p.updated_at, c.nama as kategori FROM products p JOIN categories c ON p.kategori_id=c.id ORDER BY p.nama ASC"));
 $categories = fetch_all(query("SELECT * FROM categories ORDER BY nama ASC"));
 $msg = isset($_GET['msg']) ? $_GET['msg'] : '';
 include '../../layouts/header.php'; include '../../layouts/sidebar.php';

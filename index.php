@@ -7,10 +7,10 @@ $total_produk = fetch_assoc(query("SELECT COUNT(*) as total FROM products"))['to
 $total_kategori = fetch_assoc(query("SELECT COUNT(*) as total FROM categories"))['total'];
 $total_transaksi = fetch_assoc(query("SELECT COUNT(*) as total FROM transactions"))['total'];
 $total_pendapatan = fetch_assoc(query("SELECT SUM(total) as total FROM transactions"))['total'] ?? 0;
-$total_modal = fetch_assoc(query("SELECT COALESCE(SUM(p.harga_beli * ti.qty),0) as total FROM transaction_items ti JOIN products p ON ti.produk_id = p.id_products"))['total'];
+$total_modal = fetch_assoc(query("SELECT COALESCE(SUM(p.harga_beli * ti.qty),0) as total FROM transaction_items ti JOIN products p ON ti.produk_id = p.id"))['total'];
 $total_laba = $total_pendapatan - $total_modal;
 $stok_menipis = fetch_all(query("SELECT * FROM products WHERE stok <= stok_minimum ORDER BY stok ASC LIMIT 5"));
-$transaksi_terbaru = fetch_all(query("SELECT t.*, u.nama_lengkap FROM transactions t JOIN users u ON t.user_id = u.user_id ORDER BY t.created_at DESC LIMIT 5"));
+$transaksi_terbaru = fetch_all(query("SELECT t.*, u.nama_lengkap FROM transactions t JOIN users u ON t.user_id = u.id ORDER BY t.created_at DESC LIMIT 5"));
 
 $filter_tahun = isset($_GET['tahun']) ? (int)$_GET['tahun'] : (int)date('Y');
 $filter_bulan = isset($_GET['bulan']) ? $_GET['bulan'] : (int)date('m');
@@ -21,7 +21,7 @@ if ($filter_bulan === 'all') {
     $pendapatan_raw = fetch_all(query("SELECT DAY(t.created_at) as period, SUM(t.total) as total FROM transactions t WHERE YEAR(t.created_at)=$filter_tahun AND MONTH(t.created_at)=$filter_bulan GROUP BY DAY(t.created_at) ORDER BY period"));
 }
 
-$chart7 = fetch_all(query("SELECT DATE(t.created_at) as tgl, SUM(t.total) as pendapatan, COALESCE(SUM(p.harga_beli * ti.qty),0) as modal FROM transactions t JOIN transaction_items ti ON ti.transaksi_id = t.id JOIN products p ON ti.produk_id = p.id_products WHERE t.created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) GROUP BY DATE(t.created_at) ORDER BY tgl ASC"));
+$chart7 = fetch_all(query("SELECT DATE(t.created_at) as tgl, SUM(t.total) as pendapatan, COALESCE(SUM(p.harga_beli * ti.qty),0) as modal FROM transactions t JOIN transaction_items ti ON ti.transaksi_id = t.id JOIN products p ON ti.produk_id = p.id WHERE t.created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY) GROUP BY DATE(t.created_at) ORDER BY tgl ASC"));
 
 include 'layouts/header.php';
 include 'layouts/sidebar.php';

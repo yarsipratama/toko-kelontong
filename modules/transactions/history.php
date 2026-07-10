@@ -7,7 +7,7 @@ if (isset($_GET['delete']) && is_admin()) {
     $id = (int)$_GET['delete'];
     $items = fetch_all(query("SELECT * FROM transaction_items WHERE transaksi_id=$id"));
     foreach ($items as $item) {
-        query("UPDATE products SET stok = stok + {$item['qty']} WHERE id_products = {$item['produk_id']}");
+        query("UPDATE products SET stok = stok + {$item['qty']} WHERE id = {$item['produk_id']}");
         query("INSERT INTO stock_mutations (produk_id, tipe, qty, keterangan, user_id) VALUES ({$item['produk_id']}, 'masuk', {$item['qty']}, 'Void transaksi #$id', {$_SESSION['user_id']})");
     }
     query("DELETE FROM transactions WHERE id=$id");
@@ -17,7 +17,7 @@ if (isset($_GET['delete']) && is_admin()) {
 $page = isset($_GET['page'])?(int)$_GET['page']:1; $limit=20; $offset=($page-1)*$limit;
 $total_data = fetch_assoc(query("SELECT COUNT(*) as total FROM transactions"))['total'];
 $total_page = ceil($total_data/$limit);
-$transactions = fetch_all(query("SELECT t.*, u.nama_lengkap, p.nama as pelanggan FROM transactions t JOIN users u ON t.user_id=u.user_id LEFT JOIN pelanggan p ON t.pelanggan_id=p.id_pelanggan ORDER BY t.created_at DESC LIMIT $limit OFFSET $offset"));
+$transactions = fetch_all(query("SELECT t.*, u.nama_lengkap, p.nama as pelanggan FROM transactions t JOIN users u ON t.user_id=u.id LEFT JOIN pelanggan p ON t.pelanggan_id=p.id_pelanggan ORDER BY t.created_at DESC LIMIT $limit OFFSET $offset"));
 
 $msg = isset($_GET['msg']) ? $_GET['msg'] : '';
 

@@ -4,9 +4,9 @@ require_once '../../config/session.php';
 require_login();
 
 $id = (int)$_GET['id'];
-$transaksi = fetch_assoc(query("SELECT t.*, u.nama_lengkap, p.nama as pelanggan FROM transactions t JOIN users u ON t.user_id=u.user_id LEFT JOIN pelanggan p ON t.pelanggan_id=p.id_pelanggan WHERE t.id=$id"));
+$transaksi = fetch_assoc(query("SELECT t.*, u.nama_lengkap, p.nama as pelanggan FROM transactions t JOIN users u ON t.user_id=u.id LEFT JOIN pelanggan p ON t.pelanggan_id=p.id_pelanggan WHERE t.id=$id"));
 if (!$transaksi) { header('Location: history.php'); exit; }
-$items = fetch_all(query("SELECT ti.*, p.kode, p.nama FROM transaction_items ti JOIN products p ON ti.produk_id=p.id_products WHERE ti.transaksi_id=$id"));
+$items = fetch_all(query("SELECT ti.*, p.kode, p.nama FROM transaction_items ti JOIN products p ON ti.produk_id=p.id WHERE ti.transaksi_id=$id"));
 $msg = isset($_GET['msg'])?$_GET['msg']:'';
 include '../../layouts/header.php'; include '../../layouts/sidebar.php';
 ?>

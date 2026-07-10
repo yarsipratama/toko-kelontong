@@ -13,7 +13,7 @@ if ($action === 'search') {
         echo json_encode([]);
         exit;
     }
-    $sql = "SELECT p.id_products as id, p.kode, p.nama, p.kategori_id, p.harga_beli, p.harga_jual, p.stok, p.stok_minimum, p.created_at, p.updated_at, c.nama as kategori FROM products p JOIN categories c ON p.kategori_id = c.id WHERE p.kode LIKE '%$keyword%' OR p.nama LIKE '%$keyword%' ORDER BY p.nama ASC LIMIT 20";
+    $sql = "SELECT p.id, p.kode, p.nama, p.kategori_id, p.harga_beli, p.harga_jual, p.stok, p.stok_minimum, p.created_at, p.updated_at, c.nama as kategori FROM products p JOIN categories c ON p.kategori_id = c.id WHERE p.kode LIKE '%$keyword%' OR p.nama LIKE '%$keyword%' ORDER BY p.nama ASC LIMIT 20";
     $result = query($sql);
     $products = fetch_all($result);
     echo json_encode($products);
@@ -22,7 +22,7 @@ if ($action === 'search') {
 
 if ($action === 'get') {
     $id = (int)$_GET['id'];
-    $result = query("SELECT p.id_products as id, p.kode, p.nama, p.kategori_id, p.harga_beli, p.harga_jual, p.stok, p.stok_minimum, p.created_at, p.updated_at, c.nama as kategori FROM products p JOIN categories c ON p.kategori_id = c.id WHERE p.id_products = $id");
+    $result = query("SELECT p.id, p.kode, p.nama, p.kategori_id, p.harga_beli, p.harga_jual, p.stok, p.stok_minimum, p.created_at, p.updated_at, c.nama as kategori FROM products p JOIN categories c ON p.kategori_id = c.id WHERE p.id = $id");
     $product = fetch_assoc($result);
     echo json_encode($product ?: []);
     exit;
