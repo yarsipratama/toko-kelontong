@@ -42,15 +42,25 @@ CREATE TABLE IF NOT EXISTS stock_mutations (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS pelanggan (
+    id_pelanggan INT AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    no_telp VARCHAR(20),
+    alamat TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS transactions (
     id INT AUTO_INCREMENT PRIMARY KEY,
     no_transaksi VARCHAR(50) NOT NULL UNIQUE,
     user_id INT NOT NULL,
+    pelanggan_id INT NOT NULL DEFAULT 1,
     total DECIMAL(12,2) NOT NULL DEFAULT 0,
     bayar DECIMAL(12,2) NOT NULL DEFAULT 0,
     kembalian DECIMAL(12,2) NOT NULL DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+    FOREIGN KEY (pelanggan_id) REFERENCES pelanggan(id_pelanggan) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS transaction_items (
@@ -75,6 +85,11 @@ INSERT INTO categories (nama) VALUES
 ('Rokok'),
 ('Alat Tulis'),
 ('Perlengkapan Mandi');
+
+INSERT INTO pelanggan (nama, no_telp, alamat) VALUES
+('Pelanggan Umum', '-', '-'),
+('Budi Santoso', '081234567890', 'Jl. Merdeka No.1'),
+('Siti Aminah', '081234567891', 'Jl. Kenanga No.5');
 
 INSERT INTO products (kode, nama, kategori_id, harga_beli, harga_jual, stok, stok_minimum) VALUES
 ('BRG001', 'Indomie Goreng', 1, 2500, 3500, 100, 20),
